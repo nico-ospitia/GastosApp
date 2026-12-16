@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuentas claras</title>
+<meta name="description" content="Libreta de cuentas con mamá: compras, transferencias y el saldo del día.">
+<meta name="theme-color" content="#E9DABB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Cuentas">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&family=Cutive+Mono&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&display=swap" crossorigin>
+<style>
+:root{color-scheme:light;
+  --papel:#F2E6CE;--papel2:#E9DABB;--tinta:#3A2416;--tinta2:#6B4A33;--linea:#C6AB82;--resalte:#E4D0A8;
+  --laton:#B08A3E;--sello:#9E3527;--crema:#F8EED8;
+  --serif:'Bodoni Moda','Bodoni 72',Didot,Georgia,serif;--mono:'Cutive Mono','Courier New',monospace;--cifra:'Fraunces',Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--papel)}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--serif);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--sello);outline-offset:2px}
+.envoltura{max-width:560px;margin:0 auto;padding:0 16px}
+.et{font:600 13px/1.3 var(--serif);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta2);margin:0}
+.cifra-f{font-family:var(--cifra);font-variation-settings:'SOFT' 100,'WONK' 0;font-variant-numeric:lining-nums;font-optical-sizing:auto}
+.oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+
+/* aviso */
+.aviso{margin:0;padding:10px 16px;background:var(--tinta);color:var(--crema);font:14px/1.4 var(--mono);text-align:center}
+
+/* cabecera */
+.cab{background:
+  repeating-radial-gradient(circle at 0 120%,transparent 0 7px,rgba(176,138,62,.22) 7px 8px),
+  repeating-radial-gradient(circle at 100% 120%,transparent 0 7px,rgba(176,138,62,.22) 7px 8px),var(--papel2);
+  border-bottom:5px double var(--tinta)}
+.cab{padding-top:env(safe-area-inset-top)}
+.cab .envoltura{padding-top:18px;padding-bottom:16px;text-align:center}
+.cab-sup{display:flex;justify-content:space-between;margin:0 0 6px;font:13px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tinta2)}
+.cab h1{margin:0;font:italic 700 36px/1.05 var(--serif);letter-spacing:-.01em}
+.cab-tit{margin:8px 0 0;font:14px var(--mono);color:var(--tinta2)}
+.cab-tit b{font:italic 600 17px var(--serif);color:var(--tinta)}
+
+/* saldo */
+.saldo{position:relative;text-align:center;padding:30px 0 22px;overflow:hidden}
+.roseta{position:absolute;left:50%;top:50%;width:250px;height:250px;transform:translate(-50%,-50%);color:var(--linea);opacity:.75;pointer-events:none}
+.saldo>p{position:relative}
+.saldo .cifra{margin:6px 0 2px;font-weight:800;font-size:clamp(50px,16vw,68px);line-height:1;letter-spacing:-.015em}
+.saldo .cifra.favor{color:var(--tinta2)}
+.saldo .cifra.larga{font-size:clamp(38px,12vw,56px)}
+.saldo .al{margin:4px 0 0;font:italic 16px var(--serif);color:var(--tinta2)}
+.sello{position:relative;display:inline-block;margin:16px auto 0;transform:rotate(-4deg);border:3px double var(--sello);color:var(--sello);padding:5px 9px 6px;text-align:center;font:13px/1.25 var(--mono);text-transform:uppercase;background:rgba(242,230,206,.75)}
+.sello b{display:block;font:700 13px/1.25 var(--mono)}
+.sello span{display:block}
+
+/* movimientos */
+.movs{padding:4px 0 calc(150px + env(safe-area-inset-bottom))}
+.movs-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1.5px solid var(--tinta2);padding-top:12px;margin-bottom:4px}
+.enlace{background:none;border:0;padding:10px 2px;min-height:44px;font:italic 600 15px var(--serif);color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.lb{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font:13px/1.5 var(--mono);color:var(--tinta)}
+.lb th,.lb td{padding:12px 3px;border-bottom:1px dashed var(--linea);text-align:left;vertical-align:top}
+.lb thead th{font:600 13px/1.3 var(--serif);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2);border-bottom:1.5px solid var(--tinta2);padding-top:8px;padding-bottom:8px}
+.lb .n{text-align:right;white-space:nowrap}
+.lb td:first-child{white-space:nowrap;color:var(--tinta2)}
+.lb td.c{width:100%}
+.lb tr.mes th{font:italic 600 15px var(--serif);text-transform:capitalize;color:var(--tinta2);padding:16px 3px 6px;border-bottom:1px solid var(--linea)}
+.lb tbody tr:not(.mes){cursor:pointer}
+.lb tbody tr.ult td{background:var(--resalte)}
+.lb tbody tr:last-child td{border-bottom:1.5px solid var(--tinta2)}
+.lb tr.nuevo td{animation:brillo 2.4s ease}
+@keyframes brillo{0%{background:#D9BE86}100%{background:var(--resalte)}}
+.fila{display:block;width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;overflow-wrap:anywhere}
+.nota{margin:8px 0 0;font:13px var(--mono);color:var(--tinta2)}
+.vacio{margin:18px 0 0;padding:18px;border:1.5px dashed var(--linea);font:italic 17px/1.45 var(--serif);text-align:center;color:var(--tinta2)}
+
+/* barra de abajo */
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:4px double var(--tinta);z-index:5}
+.barra .envoltura{padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));text-align:center}
+.pista{margin:6px 0 0;font:13px var(--mono);color:var(--tinta2)}
+
+/* botones */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:10px 18px;border-radius:2px;font:600 17px/1.2 var(--serif);letter-spacing:.04em}
+.btn svg{width:22px;height:22px;flex:none}
+.prim{background:var(--tinta);color:var(--crema);border:0;box-shadow:inset 0 0 0 3px var(--tinta),inset 0 0 0 4.5px #C9A45C}
+.prim:active{background:#2A190E}
+.sec{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta2)}
+.peligro.sec{color:var(--sello);border-color:var(--sello)}
+.peligro.prim{background:var(--sello);box-shadow:inset 0 0 0 3px var(--sello),inset 0 0 0 4.5px #F0C9A8}
+
+/* hojas */
+dialog{border:0;padding:0;background:transparent;color:inherit;width:100%;max-width:none;max-height:100%;margin:auto 0 0}
+dialog::backdrop{background:rgba(42,26,16,.5)}
+.hoja{max-width:560px;margin:0 auto;background:var(--papel);border-top:5px double var(--tinta);padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow:auto}
+.hoja h2{margin:0 0 2px;font:italic 700 26px/1.1 var(--serif)}
+.hoja h2:focus{outline:none}
+.letra{margin:0;font:14px/1.45 var(--mono);color:var(--tinta2)}
+.det{margin:0;display:grid;gap:0}
+.det div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--linea)}
+.det dt{font:600 13px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2)}
+.det dd{margin:0;text-align:right;font:15px var(--mono)}
+.det dd.grande{font:800 22px var(--cifra)}
+.det-foto{display:block;max-width:100%;max-height:44vh;margin:4px auto 0;background:#fff;box-shadow:0 6px 16px rgba(58,36,22,.2)}
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirma{display:grid;gap:10px;padding:12px;border:1.5px solid var(--sello)}
+.confirma p{margin:0;font:15px var(--mono);color:var(--sello)}
+
+/* vista de movimiento */
+.v-cab{display:flex;align-items:center;gap:8px;border-bottom:5px double var(--tinta);background:var(--papel2);padding-top:env(safe-area-inset-top)}
+.v-cab .envoltura{display:flex;align-items:center;gap:6px;width:100%;padding-top:6px;padding-bottom:6px}
+.v-cab h1{margin:0;font:italic 700 24px/1.1 var(--serif)}
+.atras{display:grid;place-items:center;width:44px;height:44px;background:none;border:0;padding:0;margin-left:-8px}
+.atras svg{width:24px;height:24px}
+.slip{margin:18px 3px 40px;padding:16px 14px 18px;border:1.5px solid var(--tinta2);outline:1px solid var(--tinta2);outline-offset:3px}
+.slip-sup{display:flex;justify-content:space-between;gap:10px;margin:0;padding-bottom:9px;border-bottom:1px dashed var(--linea);font:13px var(--mono);text-transform:uppercase;color:var(--tinta2)}
+.fig{margin:16px 0 4px;text-align:center}
+.foto{position:relative;display:inline-block;max-width:100%;background:#fff;transform:rotate(-1deg);box-shadow:0 1px 0 var(--linea),0 8px 20px rgba(58,36,22,.22)}
+.foto img{display:block;max-width:100%;max-height:44vh;width:auto;height:auto}
+.foto::before{content:'';position:absolute;left:50%;top:-9px;width:46px;height:16px;transform:translateX(-50%) rotate(2deg);background:repeating-linear-gradient(90deg,#B9B2A4 0 3px,#8E877A 3px 5px);border-radius:2px;z-index:1}
+.marca{position:absolute;border:3px solid var(--sello);border-radius:50%;transform:rotate(-2deg);pointer-events:none}
+.lectura{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:rgba(248,238,216,.94);text-align:left;font:13px var(--mono);border-top:1px solid var(--linea)}
+.barra-p{height:7px;border:1px solid var(--tinta2);margin-bottom:6px;background:var(--papel)}
+.barra-p i{display:block;height:100%;width:0;background:var(--tinta);transition:width .3s}
+a.btn{text-decoration:none}
+.estado-l{margin:0;padding:10px 12px;border:1.5px solid var(--linea);font:14px/1.45 var(--mono)}
+.estado-l.mal{border-color:var(--sello);color:var(--sello)}
+.estado-l.bien{border-color:var(--tinta2);color:var(--tinta)}
+.fig figcaption{margin:14px 0 0;font:14px/1.4 var(--mono);color:var(--tinta2)}
+.fig figcaption b{font:800 20px var(--cifra);color:var(--tinta)}
+.tipo{border:0;padding:0;margin:18px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tipo legend{padding:0;margin-bottom:8px}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;min-height:66px;padding:10px 12px;border:1.5px solid var(--tinta2);background:transparent;border-radius:2px}
+.op .caja{grid-row:1/3;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--tinta);background:var(--crema)}
+.op .caja svg{width:20px;height:20px;visibility:hidden;color:var(--sello)}
+.op b{font:700 17px/1.2 var(--serif);letter-spacing:.06em;text-transform:uppercase}
+.op small{font:13px/1.3 var(--mono);color:var(--tinta2)}
+.op[aria-pressed=true]{background:var(--resalte);border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.op[aria-pressed=true] .caja svg{visibility:visible}
+.campo{margin-top:18px}
+.valor{display:flex;align-items:baseline;gap:6px;margin-top:4px;border-bottom:2px solid var(--tinta);padding:2px 0 4px}
+.valor:focus-within{box-shadow:0 3px 0 var(--sello)}
+.valor span{font-weight:700;font-size:34px;line-height:1}
+.valor input{flex:1;width:100%;border:0;background:transparent;padding:0;font-weight:800;font-size:46px;line-height:1.1;outline:none}
+.valor input::placeholder{color:var(--linea)}
+.letras{margin:6px 0 0;font:italic 17px/1.35 var(--serif);color:var(--tinta2)}
+.otros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font:14px var(--mono);color:var(--tinta2)}
+.otros button{min-height:44px;padding:0 12px;border:1.5px dashed var(--tinta2);background:transparent;font:15px var(--mono);color:var(--tinta)}
+.dos{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:18px}
+.txt{display:block;width:100%;min-height:46px;margin-top:2px;padding:8px 2px;border:0;border-bottom:1.5px solid var(--tinta2);border-radius:0;background:transparent;font:16px var(--mono);color:var(--tinta)}
+.txt:focus{outline:none;border-bottom-color:var(--sello);box-shadow:0 2px 0 var(--sello)}
+.resultado{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 14px;padding:12px 0;border-top:1.5px solid var(--tinta2);border-bottom:1.5px solid var(--tinta2)}
+.resultado b{flex:none;font-weight:800;font-size:27px;line-height:1;white-space:nowrap}
+.error{margin:0 0 12px;padding:10px 12px;border:1.5px solid var(--sello);color:var(--sello);font:14px/1.4 var(--mono)}
+.slip .btn+.btn{margin-top:10px}
+
+/* sello animado y aviso corto */
+.sellado{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20;visibility:hidden}
+.sellado span{font:800 46px/1 var(--serif);letter-spacing:.12em;text-transform:uppercase;color:var(--sello);border:6px double var(--sello);padding:10px 22px 12px;background:rgba(242,230,206,.85);transform:rotate(-10deg)}
+.sellado.ver{visibility:visible}
+.sellado.ver span{animation:sellar 1.2s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes sellar{0%{transform:rotate(-10deg) scale(1.9);opacity:0}22%{transform:rotate(-10deg) scale(1);opacity:1}78%{opacity:1}100%{transform:rotate(-10deg) scale(1);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);margin:0;padding:10px 16px;background:var(--tinta);color:var(--crema);font:14px/1.4 var(--mono);z-index:15;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.ver{opacity:1}
+@media (prefers-reduced-motion:reduce){.sellado{display:none}.lb tr.nuevo td{animation:none}.barra-p i,.toast{transition:none}}
+@media (min-width:700px){.cab h1{font-size:44px}.hoja{margin-bottom:24px;border:1.5px solid var(--tinta2);border-top:5px double var(--tinta)}dialog{margin:auto}}
+/* cuenta y acceso */
+.cab-cuenta{background:none;border:0;padding:0 0 1px;margin:-12px -4px -12px 0;min-height:44px;min-width:44px;font:13px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tinta);text-decoration:underline dotted;text-underline-offset:4px}
+.e-tit{margin:14px 0 4px;font:italic 700 26px/1.1 var(--serif)}
+.e-tit:focus{outline:none}
+.slip .letra+.letra{margin-top:8px}
+.slip .estado-l{margin-top:16px}
+.slip .campo+.btn,.slip .estado-l+.btn,.slip .letra+.btn{margin-top:20px}
+.e-enlaces{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin-top:8px}
+.campo .pista{margin:6px 0 0;text-align:left}
+</style>
+</head>
+<body>
+<p id="aviso" class="aviso" role="status" hidden></p>
+
+<div id="v-entrar">
+  <header class="cab">
+    <div class="envoltura">
+      <p class="cab-sup"><span>Libreta de cuentas</span><span>No. 0001</span></p>
+      <h1>Cuentas claras</h1>
+      <p class="cab-tit">Titular: <b>Mamá</b></p>
+    </div>
+  </header>
+  <main class="envoltura">
+    <p id="e-cargando" class="vacio">Abriendo la libreta…</p>
+
+    <form id="f-entrar" class="slip" novalidate hidden>
+      <p class="slip-sup"><span>Acceso a la libreta</span><span id="e-paso">Entrar</span></p>
+      <h2 id="e-tit" class="e-tit" tabindex="-1">Entrar</h2>
+      <p id="e-intro" class="letra">Entra con tu correo y tu clave.</p>
+      <div id="e-c-nombre" class="campo" hidden>
+        <label class="et" for="e-nombre">Tu nombre</label>
+        <input id="e-nombre" class="txt" maxlength="20" autocomplete="nickname" enterkeyhint="next" placeholder="Ej: Mamá">
+      </div>
+      <div class="campo">
+        <label class="et" for="e-correo">Correo</label>
+        <input id="e-correo" class="txt" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="next">
+      </div>
+      <div id="e-c-clave" class="campo">
+        <label class="et" for="e-clave">Clave</label>
+        <input id="e-clave" class="txt" type="password" autocomplete="current-password" enterkeyhint="go">
+        <p id="e-ayuda" class="pista" hidden>Mínimo 6 letras o números.</p>
+      </div>
+      <p id="e-msg" class="estado-l" role="alert" hidden></p>
+      <button id="e-ok" class="btn prim" type="submit">Entrar</button>
+      <div class="e-enlaces">
+        <button id="e-cambiar" class="enlace" type="button">Crear cuenta nueva</button>
+        <button id="e-olvide" class="enlace" type="button">Olvidé mi clave</button>
+      </div>
+    </form>
+
+    <section id="e-verificar" class="slip" aria-labelledby="ev-tit" hidden>
+      <p class="slip-sup"><span>Acceso a la libreta</span><span>Confirmar</span></p>
+      <h2 id="ev-tit" class="e-tit" tabindex="-1">Confirma tu correo</h2>
+      <p class="letra">Te mandamos un correo a <b id="ev-correo"></b>. Ábrelo, toca el link y luego vuelve aquí.</p>
+      <p class="letra">Si no llega en unos minutos, revisa Spam o Promociones.</p>
+      <p id="ev-msg" class="estado-l" role="status" hidden></p>
+      <button id="ev-listo" class="btn prim" type="button">Ya lo confirmé</button>
+      <button id="ev-reenviar" class="btn sec" type="button">Mandar el correo otra vez</button>
+      <div class="e-enlaces"><button id="ev-salir" class="enlace" type="button">Salir</button></div>
+    </section>
+
+    <section id="e-sinacceso" class="slip" aria-labelledby="es-tit" hidden>
+      <p class="slip-sup"><span>Acceso a la libreta</span><span>Sin acceso</span></p>
+      <h2 id="es-tit" class="e-tit" tabindex="-1">Este correo no tiene acceso</h2>
+      <p class="letra">Entraste con <b id="es-correo"></b>, pero la libreta solo abre con los correos que tiene anotados. Pide que agreguen este correo, o sal y entra con el otro.</p>
+      <button id="es-reintentar" class="btn prim" type="button">Volver a intentar</button>
+      <div class="e-enlaces"><button id="es-salir" class="enlace" type="button">Salir</button></div>
+    </section>
+
+    <section id="e-sinred" class="slip" aria-labelledby="er-tit" hidden>
+      <p class="slip-sup"><span>Acceso a la libreta</span><span>Sin conexión</span></p>
+      <h2 id="er-tit" class="e-tit" tabindex="-1">Sin conexión</h2>
+      <p class="letra">Para abrir la libreta la primera vez se necesita internet. Conéctate e intenta otra vez.</p>
+      <button id="er-reintentar" class="btn prim" type="button">Intentar otra vez</button>
+    </section>
+  </main>
+</div>
+
+<div id="v-inicio" hidden>
+  <header class="cab">
+    <div class="envoltura">
+      <p class="cab-sup"><span>Libreta de cuentas</span><button id="cuenta" class="cab-cuenta" type="button" aria-haspopup="dialog">Cuenta</button></p>
+      <h1>Cuentas claras</h1>
+      <p class="cab-tit">Titular: <b>Mamá</b></p>
+    </div>
+  </header>
+
+  <main class="envoltura">
+    <section class="saldo" aria-labelledby="saldo-et">
+      <svg class="roseta" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".7">
+        <circle r="97"/><circle r="93"/><circle r="47"/>
+        <ellipse rx="92" ry="26"/><ellipse rx="92" ry="26" transform="rotate(15)"/><ellipse rx="92" ry="26" transform="rotate(30)"/>
+        <ellipse rx="92" ry="26" transform="rotate(45)"/><ellipse rx="92" ry="26" transform="rotate(60)"/><ellipse rx="92" ry="26" transform="rotate(75)"/>
+        <ellipse rx="92" ry="26" transform="rotate(90)"/><ellipse rx="92" ry="26" transform="rotate(105)"/><ellipse rx="92" ry="26" transform="rotate(120)"/>
+        <ellipse rx="92" ry="26" transform="rotate(135)"/><ellipse rx="92" ry="26" transform="rotate(150)"/><ellipse rx="92" ry="26" transform="rotate(165)"/>
+      </g></svg>
+      <p id="saldo-et" class="et">Saldo a cargo de mamá</p>
+      <p id="saldo" class="cifra cifra-f" aria-live="polite">…</p>
+      <p id="al" class="al">Abriendo la libreta…</p>
+      <div id="sello" class="sello" hidden><span>Último abono</span><b id="sello-f"></b><span id="sello-v"></span></div>
+    </section>
+
+    <section class="movs" aria-labelledby="movs-et">
+      <div class="movs-cab">
+        <h2 id="movs-et" class="et">Movimientos</h2>
+        <button id="ver-todo" class="enlace" type="button" hidden>Ver anteriores</button>
+      </div>
+      <table id="tabla" class="lb" hidden>
+        <thead><tr><th scope="col">Día</th><th scope="col">Concepto</th><th scope="col" class="n">Cargo</th><th scope="col" class="n">Abono</th><th scope="col" class="n">Saldo</th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+      <p id="nota-signo" class="nota" hidden>Saldo con signo − = a favor de mamá.</p>
+      <p id="vacio" class="vacio" hidden>Aún no hay movimientos. Registra el primero con la foto de una factura o de un comprobante de transferencia.</p>
+    </section>
+  </main>
+
+  <div class="barra">
+    <div class="envoltura">
+      <button id="registrar" class="btn prim" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l2 2"/></svg>
+        <span>Registrar movimiento</span>
+      </button>
+      <p class="pista">Foto de la factura o del comprobante</p>
+    </div>
+  </div>
+</div>
+
+<div id="v-mov" hidden>
+  <header class="v-cab">
+    <div class="envoltura">
+      <button id="atras" class="atras" type="button" aria-label="Cancelar y volver a la libreta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mov-t">Nuevo movimiento</h1>
+    </div>
+  </header>
+  <main class="envoltura">
+    <form id="form" class="slip" novalidate>
+      <p class="slip-sup"><span>Comprobante de movimiento</span><span id="slip-no">No. 0001</span></p>
+
+      <figure id="fig" class="fig" hidden>
+        <div class="foto">
+          <img id="foto-img" alt="Foto que se está registrando">
+          <span id="marca" class="marca" hidden></span>
+          <div id="lectura" class="lectura" hidden>
+            <div id="barra-p" class="barra-p"><i id="prog"></i></div>
+            <span id="prog-t">Preparando el lector…</span>
+          </div>
+        </div>
+        <figcaption id="leido"></figcaption>
+      </figure>
+
+      <fieldset class="tipo">
+        <legend class="et">Tipo de movimiento</legend>
+        <button type="button" class="op" data-tipo="compra" aria-pressed="false">
+          <span class="caja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <b>Cargo</b><small>compra para mamá</small>
+        </button>
+        <button type="button" class="op" data-tipo="abono" aria-pressed="false">
+          <span class="caja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <b>Abono</b><small>transferencia de mamá</small>
+        </button>
+      </fieldset>
+
+      <div class="campo">
+        <label class="et" for="valor">Valor</label>
+        <div class="valor cifra-f"><span aria-hidden="true">$</span><input id="valor" class="cifra-f" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="letras"></div>
+        <p id="letras" class="letras">—</p>
+        <div id="otros" class="otros" hidden></div>
+      </div>
+
+      <div class="dos">
+        <div><label class="et" for="concepto">Concepto</label><input id="concepto" class="txt" maxlength="40" autocomplete="off" enterkeyhint="done"></div>
+        <div><label class="et" for="fecha">Fecha</label><input id="fecha" class="txt" type="date"></div>
+      </div>
+
+      <div class="resultado"><span id="res-et" class="et">Saldo resultante a cargo de mamá</span><b id="res" class="cifra-f">$0</b></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button id="sellar" class="btn prim" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5h5l-.8 7h-3.4z"/><path d="M6 13.5c0-1.7 1.3-3 3-3h6c1.7 0 3 1.3 3 3v2H6z"/><path d="M4 19.5h16"/></svg>
+        <span id="sellar-t">Confirmar y sellar</span>
+      </button>
+      <button id="cancelar" class="btn sec" type="button">Cancelar</button>
+    </form>
+  </main>
+</div>
+
+<input id="foto" class="oculto" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
+<dialog id="dlg-nuevo" aria-labelledby="nuevo-t">
+  <div class="hoja">
+    <h2 id="nuevo-t" tabindex="-1">Registrar movimiento</h2>
+    <button id="btn-foto" class="btn prim" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5h3.2l1.8-2.8h7l1.8 2.8h3.2v10.8h-17z"/><circle cx="12" cy="13.6" r="3.6"/></svg>
+      <span>Tomar o elegir foto</span>
+    </button>
+    <button id="btn-manual" class="btn sec" type="button">Anotar sin foto</button>
+    <p class="letra">El monto se lee aquí mismo en tu teléfono, gratis. Antes de sellar puedes corregir todo.</p>
+    <button class="enlace" type="button" data-cierra>Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-det" aria-labelledby="det-t">
+  <div class="hoja">
+    <h2 id="det-t" tabindex="-1">Movimiento</h2>
+    <dl class="det">
+      <div><dt>Fecha</dt><dd id="d-fecha"></dd></div>
+      <div><dt>Tipo</dt><dd id="d-tipo"></dd></div>
+      <div><dt>Valor</dt><dd id="d-valor" class="grande"></dd></div>
+      <div><dt>Concepto</dt><dd id="d-concepto"></dd></div>
+      <div><dt>Saldo después</dt><dd id="d-saldo"></dd></div>
+      <div id="d-quien-f"><dt>Anotó</dt><dd id="d-quien"></dd></div>
+    </dl>
+    <img id="d-foto" class="det-foto" alt="Foto guardada de este movimiento" hidden>
+    <p id="d-sinfoto" class="letra" hidden></p>
+    <div id="d-acciones" class="acciones">
+      <button id="d-editar" class="btn sec" type="button">Editar</button>
+      <button id="d-borrar" class="btn sec peligro" type="button">Borrar</button>
+    </div>
+    <div id="d-confirma" class="confirma" hidden>
+      <p>¿Borrar este movimiento? El saldo se vuelve a calcular.</p>
+      <div class="acciones">
+        <button id="d-si" class="btn prim peligro" type="button">Sí, borrar</button>
+        <button id="d-no" class="btn sec" type="button">No</button>
+      </div>
+    </div>
+    <button class="enlace" type="button" data-cierra>Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-cuenta" aria-labelledby="cuenta-t">
+  <div class="hoja">
+    <h2 id="cuenta-t" tabindex="-1">Tu cuenta</h2>
+    <dl class="det">
+      <div><dt>Nombre</dt><dd id="c-nombre"></dd></div>
+      <div><dt>Correo</dt><dd id="c-correo"></dd></div>
+    </dl>
+    <button id="c-instalar" class="btn prim" type="button" hidden>Instalar la app en este teléfono</button>
+    <p id="c-instalar-ios" class="letra" hidden>Para tenerla como app: toca Compartir en Safari y luego «Agregar a pantalla de inicio».</p>
+    <button id="c-salir" class="btn sec" type="button">Cerrar sesión</button>
+    <button class="enlace" type="button" data-cierra>Cerrar</button>
+  </div>
+</dialog>
+
+<div id="sellado" class="sellado" aria-hidden="true"><span>Sellado</span></div>
+<p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+<script src="lector.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
