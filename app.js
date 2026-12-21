@@ -13,6 +13,7 @@ const partes = s => s.split('-').map(Number);
 const fmt = n => Lx.fmt(n);
 const pesos = n => '$' + fmt(n);
 const fechaLarga = s => { const [y, m, d] = partes(s); return d + ' de ' + MESES[m - 1] + ' de ' + y; };
+const fechaCorta = s => { const [y, m, d] = partes(s); return d + ' ' + MES3[m - 1] + ' ' + y; };
 const nuevoId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 const enLinea = () => navigator.onLine !== false;
@@ -362,6 +363,7 @@ function abrirForm({ file = null, mov = null } = {}) {
   $('#valor').value = mov ? fmt(mov.amount) : '';
   $('#concepto').value = mov ? mov.note : '';
   $('#fecha').value = mov ? mov.date : hoy();
+  pintarFecha();
   $('#error').hidden = true;
   $('#otros').hidden = true;
   $('#marca').hidden = true;
@@ -453,7 +455,7 @@ function aplicarLectura(r) {
   }
   if (r.tipo && !F.tocado.tipo) F.kind = r.tipo;
   if (!F.tocado.concepto) $('#concepto').value = F.kind === 'abono' ? r.conceptoAbono : r.conceptoCompra;
-  if (r.fecha && !F.tocado.fecha) $('#fecha').value = r.fecha;
+  if (r.fecha && !F.tocado.fecha) { $('#fecha').value = r.fecha; pintarFecha(); }
   pintarTipo();
   pintarValor();
   if (!r.monto && !F.tocado.valor) $('#valor').focus();
@@ -473,6 +475,12 @@ function pintarOtros() {
   const vs = r ? (r.monto && r.monto !== v ? [r.monto] : []).concat(r.otros || []).filter((x, i, a) => x !== v && a.indexOf(x) === i).slice(0, 3) : [];
   $('#otros').hidden = !vs.length;
   $('#otros').innerHTML = vs.length ? '<span>¿Era otro valor?</span>' + vs.map(x => '<button type="button" data-v="' + Number(x) + '">' + fmt(Number(x)) + '</button>').join('') : '';
+}
+
+// Vacía (en iPhone se puede borrar) se guarda como hoy, y así se muestra.
+function pintarFecha() {
+  const v = $('#fecha').value;
+  $('#fecha-v').textContent = /^\d{4}-\d{2}-\d{2}$/.test(v) ? fechaCorta(v) : 'Hoy';
 }
 
 function pintarValor() {
@@ -506,7 +514,12 @@ $('#valor').addEventListener('input', () => {
   pintarValor();
 });
 $('#concepto').addEventListener('input', () => { if (S.form) S.form.tocado.concepto = true; });
-$('#fecha').addEventListener('input', () => { if (S.form) S.form.tocado.fecha = true; });
+$('#fecha').addEventListener('input', () => { if (S.form) S.form.tocado.fecha = true; pintarFecha(); });
+$('#fecha').addEventListener('change', pintarFecha);
+// En computador el campo invisible no muestra su icono: el clic abre el calendario.
+$('#fecha').addEventListener('click', e => {
+  if (e.target.showPicker && matchMedia('(pointer: fine)').matches) { try { e.target.showPicker(); } catch (_) {} }
+});
 $('#otros').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]');
   if (!b || !S.form) return;

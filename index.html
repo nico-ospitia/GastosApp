@@ -156,6 +156,11 @@ a.btn{text-decoration:none}
 .dos{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:18px}
 .txt{display:block;width:100%;min-height:46px;margin-top:2px;padding:8px 2px;border:0;border-bottom:1.5px solid var(--tinta2);border-radius:0;background:transparent;font:16px var(--mono);color:var(--tinta)}
 .txt:focus{outline:none;border-bottom-color:var(--sello);box-shadow:0 2px 0 var(--sello)}
+/* La fecha se muestra con texto propio: el campo nativo (que en iPhone sale en el idioma del teléfono y no cabe) queda encima, invisible, para abrir el calendario */
+.fecha{position:relative;display:flex;align-items:center;overflow:hidden}
+.fecha span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.fecha input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fecha:focus-within{border-bottom-color:var(--sello);box-shadow:0 2px 0 var(--sello)}
 .resultado{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 14px;padding:12px 0;border-top:1.5px solid var(--tinta2);border-bottom:1.5px solid var(--tinta2)}
 .resultado b{flex:none;font-weight:800;font-size:27px;line-height:1;white-space:nowrap}
 .error{margin:0 0 12px;padding:10px 12px;border:1.5px solid var(--sello);color:var(--sello);font:14px/1.4 var(--mono)}
@@ -344,7 +349,7 @@ a.btn{text-decoration:none}
 
       <div class="dos">
         <div><label class="et" for="concepto">Concepto</label><input id="concepto" class="txt" maxlength="40" autocomplete="off" enterkeyhint="done"></div>
-        <div><label class="et" for="fecha">Fecha</label><input id="fecha" class="txt" type="date"></div>
+        <div><label class="et" for="fecha">Fecha</label><div class="txt fecha"><span id="fecha-v" aria-hidden="true"></span><input id="fecha" type="date"></div></div>
       </div>
 
       <div class="resultado"><span id="res-et" class="et">Saldo resultante a cargo de mamá</span><b id="res" class="cifra-f">$0</b></div>
