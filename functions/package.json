@@ -1,0 +1,11 @@
+{
+  "name": "cuentas-claras-avisos",
+  "description": "Manda un aviso al teléfono de la otra persona cuando alguien anota un movimiento.",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "24" },
+  "dependencies": {
+    "firebase-admin": "14.7.0",
+    "firebase-functions": "7.4.1"
+  }
+}

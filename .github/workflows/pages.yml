@@ -22,8 +22,10 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Probar el lector
-        run: node tests/lector.test.js
+      - name: Probar el lector y el texto de los avisos
+        run: |
+          node tests/lector.test.js
+          node tests/avisos.test.js
       - name: Armar el sitio
         run: |
           mkdir _site

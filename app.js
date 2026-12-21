@@ -154,6 +154,7 @@ function pintar() {
   if (S.fase !== 'libreta') return;
   const filas = libro();
   pintarAviso();
+  pintarAvisos();
   pintarSaldo(filas);
   pintarTabla(filas);
   if (S.form && !$('#v-mov').hidden) pintarValor();
@@ -709,6 +710,7 @@ $('#er-reintentar').addEventListener('click', () => location.reload());
 $('#cuenta').addEventListener('click', () => {
   $('#c-nombre').textContent = S.yo ? S.yo.nombre : '';
   $('#c-correo').textContent = S.yo ? S.yo.correo : '';
+  pintarAvisos();
   pintarInstalar();
   abrir($('#dlg-cuenta'));
 });
@@ -730,6 +732,72 @@ $('#c-instalar').addEventListener('click', async () => {
   avisoInstalar = null;
   pintarInstalar();
 });
+
+/* ---------- avisos al teléfono ---------- */
+// Cuando alguien anota un movimiento, a los teléfonos de la otra persona les llega un aviso
+// (lo manda la función de Firebase, ver functions/). Aquí se activan o apagan en este teléfono.
+const NO_OFRECER = 'cc-avisos-oferta';
+let avisando = false;
+
+// El nombre de la otra persona sale de lo que ha anotado.
+function otraPersona() {
+  const m = S.yo && S.movs.find(x => x.by && x.by !== S.yo.uid && x.byName);
+  return m ? m.byName : 'la otra persona';
+}
+
+function pintarAvisos() {
+  if (!N || !S.yo) return;
+  const est = N.estadoAvisos();
+  const otro = otraPersona();
+  // En la libreta se ofrece una vez, hasta que diga que sí o "Ahora no" (después queda en "Tu cuenta").
+  $('#oferta').hidden = !(S.fase === 'libreta' && est === 'apagados' && Notification.permission === 'default' && localStorage.getItem(NO_OFRECER) !== 'no');
+  $('#oferta-quien').textContent = otro;
+  $('#c-avisos').hidden = est === 'sin-clave';
+  let t, b = '';
+  if (est === 'no') t = esIOS() && !instalada() ? 'En iPhone los avisos llegan cuando abres la app desde la pantalla de inicio (abajo dice cómo agregarla).' : 'Este navegador no recibe avisos.';
+  else if (est === 'bloqueados') t = 'Los avisos están bloqueados para esta app. Para recibirlos, permítelos en los ajustes del navegador o del teléfono.';
+  else if (est === 'activos') { t = 'Activados: te llega un aviso cuando ' + otro + ' anote un movimiento.'; b = 'Apagar avisos'; }
+  else { t = 'Recibe un aviso cada vez que ' + otro + ' anote un movimiento.'; b = 'Activar avisos'; }
+  $('#c-avisos-txt').textContent = t;
+  $('#c-avisos-btn').textContent = b;
+  $('#c-avisos-btn').hidden = !b;
+}
+
+async function activarAvisos(boton) {
+  if (avisando) return;
+  // La pregunta de permiso sale aquí mismo, en el toque: si se espera algo antes, el navegador no la muestra.
+  const pedido = Notification.permission === 'default' ? Notification.requestPermission() : Promise.resolve(Notification.permission);
+  avisando = true;
+  boton.disabled = true;
+  const antes = boton.textContent;
+  boton.textContent = 'Activando…';
+  try {
+    const p = await pedido;
+    if (p !== 'granted') { toast(p === 'denied' ? 'Sin permiso no te puedo mandar avisos.' : 'Los avisos quedaron sin activar.'); return; }
+    const { escrito } = await N.activarAvisos(S.yo);
+    const r = await esperarUnRato(escrito, 3000);
+    toast(r === 'ok' ? 'Listo: te llega un aviso cuando haya un movimiento nuevo.' : 'Avisos activados. Terminan de quedar listos cuando vuelva la señal.');
+  } catch (e) {
+    toast('No se pudieron activar los avisos. Revisa la conexión e intenta otra vez.');
+  } finally {
+    avisando = false;
+    boton.disabled = false;
+    boton.textContent = antes;
+    pintarAvisos();
+  }
+}
+
+async function apagarAvisos(boton) {
+  if (avisando) return;
+  avisando = true;
+  boton.disabled = true;
+  try { await N.apagarAvisos(); toast('Avisos apagados en este teléfono.'); }
+  finally { avisando = false; boton.disabled = false; pintarAvisos(); }
+}
+
+$('#oferta-si').addEventListener('click', e => activarAvisos(e.currentTarget));
+$('#oferta-no').addEventListener('click', () => { localStorage.setItem(NO_OFRECER, 'no'); pintarAvisos(); });
+$('#c-avisos-btn').addEventListener('click', e => (N.estadoAvisos() === 'activos' ? apagarAvisos : activarAvisos)(e.currentTarget));
 
 if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('emu')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -754,7 +822,11 @@ async function arrancar() {
     }
     S.yo = { uid: u.uid, nombre: u.displayName || nombreDeCorreo(u.email), correo: u.email || '' };
     if (!u.emailVerified) { dejarDeEscuchar(); irA('verificar'); return; }
-    if (S.fase !== 'libreta') { irA('libreta'); escuchar(); }
+    if (S.fase !== 'libreta') {
+      irA('libreta');
+      escuchar();
+      N.refrescarAvisos(S.yo).catch(() => {}).finally(pintarAvisos);
+    }
   });
 }
 
