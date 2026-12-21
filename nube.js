@@ -10,7 +10,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot,
-  writeBatch, getDoc, setDoc, deleteDoc, serverTimestamp, Bytes, connectFirestoreEmulator
+  writeBatch, getDoc, Bytes, connectFirestoreEmulator
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 const CONFIG = {
@@ -77,11 +77,7 @@ export async function recuperarClave(correo) {
   catch (e) { if (dominioNoAutorizado(e)) await sendPasswordResetEmail(auth, correo); else throw e; }
 }
 
-// Al cerrar sesión, este teléfono deja de recibir avisos de esa cuenta.
-export async function salir() {
-  if (localStorage.getItem(LLAVE_AVISOS)) { try { await conLimite(apagarAvisos(), 4000); } catch (e) { /* sigue */ } }
-  return signOut(auth);
-}
+export const salir = () => signOut(auth);
 
 /* ---------- movimientos y fotos ---------- */
 // ok(lista, { desdeCache, pendientes }); mal(error)
@@ -113,69 +109,4 @@ export async function leerFoto(id) {
   if (!s.exists()) return null;
   const d = s.data();
   return d && d.img ? new Blob([d.img.toUint8Array()], { type: d.tipo || 'image/jpeg' }) : null;
-}
-
-/* ---------- avisos al teléfono (Firebase Cloud Messaging) ---------- */
-// Clave pública de avisos web: Firebase → Configuración del proyecto → Cloud Messaging →
-// Certificados push web. Es pública (va dentro de la página). Vacía = la app no ofrece avisos.
-const CLAVE_AVISOS = '';
-// Este teléfono tiene los avisos activados: guarda su identificador de Firebase (FID).
-const LLAVE_AVISOS = 'cc-avisos-fid';
-
-const conLimite = (p, ms) => Promise.race([p, new Promise((ok, mal) => setTimeout(() => mal(new Error('tardó demasiado')), ms))]);
-const dispositivo = () => /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'computador';
-
-// 'sin-clave' | 'no' (este navegador no puede) | 'bloqueados' | 'activos' | 'apagados'
-export function estadoAvisos() {
-  if (!EMU && !CLAVE_AVISOS) return 'sin-clave';
-  if (typeof Notification === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'no';
-  if (Notification.permission === 'denied') return 'bloqueados';
-  return Notification.permission === 'granted' && localStorage.getItem(LLAVE_AVISOS) ? 'activos' : 'apagados';
-}
-
-let mensajeria = null, ultimoFid = null;
-async function cargarMensajeria() {
-  if (mensajeria) return mensajeria;
-  const M = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging.js');
-  if (!(await M.isSupported())) throw Object.assign(new Error('Este navegador no recibe avisos'), { code: 'avisos/no-soportado' });
-  const m = M.getMessaging(app);
-  M.onRegistered(m, fid => { ultimoFid = fid; });
-  M.onUnregistered(m, fid => { deleteDoc(doc(db, 'avisos', fid)).catch(() => {}); });
-  mensajeria = { M, m };
-  return mensajeria;
-}
-
-// Registra este teléfono y lo anota en avisos/<FID> (la función de Firebase manda ahí los avisos).
-// El permiso ya debe estar dado (se pide en el toque, ver app.js).
-// Devuelve { escrito }: la escritura en la base de datos, que sin señal queda pendiente.
-export async function activarAvisos(yo) {
-  let fid;
-  if (EMU) fid = 'emu-' + yo.uid; // en los emuladores no hay servicio de avisos: se simula el registro
-  else {
-    const { M, m } = await cargarMensajeria();
-    const reg = await conLimite(navigator.serviceWorker.ready, 10000);
-    await M.register(m, { vapidKey: CLAVE_AVISOS, serviceWorkerRegistration: reg });
-    fid = ultimoFid;
-    if (!fid) throw new Error('Firebase no devolvió el registro del teléfono');
-  }
-  localStorage.setItem(LLAVE_AVISOS, fid);
-  return { escrito: setDoc(doc(db, 'avisos', fid), { uid: yo.uid, nombre: yo.nombre, dispositivo: dispositivo(), actualizado: serverTimestamp() }) };
-}
-
-// Al abrir la app: si los avisos estaban activos, se refresca el registro; si quitaron el permiso, se borra.
-export async function refrescarAvisos(yo) {
-  const fid = localStorage.getItem(LLAVE_AVISOS);
-  if (!fid || estadoAvisos() === 'sin-clave' || typeof Notification === 'undefined') return;
-  if (Notification.permission !== 'granted') { await apagarAvisos(); return; }
-  const { escrito } = await activarAvisos(yo);
-  escrito.catch(() => {});
-}
-
-export async function apagarAvisos() {
-  const fid = localStorage.getItem(LLAVE_AVISOS);
-  localStorage.removeItem(LLAVE_AVISOS);
-  const tareas = [];
-  if (fid) tareas.push(deleteDoc(doc(db, 'avisos', fid)));
-  if (!EMU && CLAVE_AVISOS) tareas.push(cargarMensajeria().then(({ M, m }) => M.unregister(m)));
-  await Promise.allSettled(tareas.map(t => conLimite(t, 4000)));
 }

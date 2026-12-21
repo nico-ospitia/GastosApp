@@ -35,13 +35,6 @@ button:disabled{cursor:default;opacity:.55}
 .cifra-f{font-family:var(--cifra);font-variation-settings:'SOFT' 100,'WONK' 0;font-variant-numeric:lining-nums;font-optical-sizing:auto}
 .oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 
-/* oferta de avisos al teléfono */
-.oferta{margin:4px 3px 22px;padding:14px 14px 8px;border:1.5px solid var(--tinta2);outline:1px solid var(--tinta2);outline-offset:3px;background:var(--crema)}
-.oferta p{margin:0 0 10px;font:15px/1.45 var(--mono);color:var(--tinta)}
-.oferta-b{display:flex;align-items:center;gap:16px}
-.oferta-b .btn{flex:1;width:auto}
-.c-avisos{display:grid;gap:8px;padding:6px 0 4px;border-top:1.5px solid var(--linea)}
-.c-avisos h3{padding-top:8px}
 /* aviso */
 .aviso{margin:0;padding:10px 16px;background:var(--tinta);color:var(--crema);font:14px/1.4 var(--mono);text-align:center}
 
@@ -285,14 +278,6 @@ a.btn{text-decoration:none}
       <div id="sello" class="sello" hidden><span>Último abono</span><b id="sello-f"></b><span id="sello-v"></span></div>
     </section>
 
-    <section id="oferta" class="oferta" aria-labelledby="oferta-t" hidden>
-      <p id="oferta-t">¿Te aviso al teléfono cada vez que <span id="oferta-quien">la otra persona</span> anote algo?</p>
-      <div class="oferta-b">
-        <button id="oferta-si" class="btn prim" type="button">Activar avisos</button>
-        <button id="oferta-no" class="enlace" type="button">Ahora no</button>
-      </div>
-    </section>
-
     <section class="movs" aria-labelledby="movs-et">
       <div class="movs-cab">
         <h2 id="movs-et" class="et">Movimientos</h2>
@@ -428,11 +413,6 @@ a.btn{text-decoration:none}
       <div><dt>Nombre</dt><dd id="c-nombre"></dd></div>
       <div><dt>Correo</dt><dd id="c-correo"></dd></div>
     </dl>
-    <div id="c-avisos" class="c-avisos" hidden>
-      <h3 class="et">Avisos en este teléfono</h3>
-      <p id="c-avisos-txt" class="letra"></p>
-      <button id="c-avisos-btn" class="btn sec" type="button" hidden>Activar avisos</button>
-    </div>
     <button id="c-instalar" class="btn prim" type="button" hidden>Instalar la app en este teléfono</button>
     <p id="c-instalar-ios" class="letra" hidden>Para tenerla como app: toca Compartir en Safari y luego «Agregar a pantalla de inicio».</p>
     <button id="c-salir" class="btn sec" type="button">Cerrar sesión</button>
